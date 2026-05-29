@@ -5,6 +5,8 @@ import { players } from "../data/players";
 
 import { useState } from "react";
 
+import { analyses } from "../data/analyses";
+
 import {
   TrendingUp,
   Activity,
@@ -23,25 +25,42 @@ import {
 export default function Home() {
   const [selectedTeamId, setSelectedTeamId] = useState("knicks");
 
+  const [question, setQuestion] = useState("");
+  const [answer, setAnswer] = useState("");
+
   const team =
   teams.find((t) => t.id === selectedTeamId) || teams[0];
-const chartData = team.momentum.map((value, index) => ({
-  game: `G${index + 1}`,
-  rating: value,
-}));
+  const chartData = team.momentum.map((value, index) => ({
+    game: `G${index + 1}`,
+    rating: value,
+  }));
 
-const rankedPlayers = [...players]
-  .map((player) => ({
-    ...player,
-    pvi:
-      player.points +
-      player.assists * 1.5 +
-      player.rebounds * 1.2 +
-      player.steals * 2 +
-      player.blocks * 2 -
-      player.turnovers * 1.5,
-  }))
-  .sort((a, b) => b.pvi - a.pvi);
+  const rankedPlayers = [...players]
+    .map((player) => ({
+      ...player,
+      pvi:
+        player.points +
+        player.assists * 1.5 +
+        player.rebounds * 1.2 +
+        player.steals * 2 +
+        player.blocks * 2 -
+        player.turnovers * 1.5,
+    }))
+    .sort((a, b) => b.pvi - a.pvi);
+
+    const handleAnalyze = () => {
+    const analysis =
+      analyses[selectedTeamId as keyof typeof analyses];
+
+    if (
+      question.toLowerCase().includes("risk")
+    ) {
+      setAnswer(analysis.risks);
+    } else {
+      setAnswer(analysis.winning);
+    }
+  };
+
   return (
     <main className="min-h-screen bg-black text-white p-6">
       <div className="max-w-7xl mx-auto space-y-6">
@@ -214,6 +233,43 @@ const rankedPlayers = [...players]
       Last 7 Days
     </p>
   </div>
+
+  {/* AI Analyst */}
+<div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
+
+  <div className="flex items-center justify-between mb-4">
+    <h2 className="font-semibold">
+      Ask The Analyst
+    </h2>
+
+    <p className="text-green-400 text-sm">
+      ACTIVE
+    </p>
+  </div>
+
+  <div className="space-y-4">
+
+    <input
+      value={question}
+      onChange={(e) => setQuestion(e.target.value)}
+      placeholder="Why are the Knicks winning?"
+      className="w-full bg-black border border-zinc-700 rounded p-2"
+    />
+
+    <button
+      onClick={handleAnalyze}
+      className="bg-green-600 px-4 py-2 rounded"
+    >
+      Analyze
+    </button>
+
+    <div className="text-sm text-zinc-300 leading-relaxed">
+      {answer}
+    </div>
+
+  </div>
+
+</div>
 
   <div className="overflow-x-auto">
     <table className="w-full text-sm">
